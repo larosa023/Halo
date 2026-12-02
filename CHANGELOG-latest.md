@@ -1,5 +1,12 @@
-## Halo 0.2.1
+## Halo 0.3.0: tray panel
 
-- **Fixed: clicking the tray icon opened Halo and closed it straight away.** One click reached Halo as two messages, so the window was shown and then hidden again before it could draw (which is why it looked see-through). A left click on the tray icon now just opens Halo.
-- **Fixed: right-clicking the tray icon could open the menu twice.**
-- Halo's window now draws the moment it appears.
+Click the tray icon (left or right) for a new panel above the taskbar, in your theme. It shows:
+
+- **Battery:** a ring with the level, and the time left or charging state
+- **DPI:** the current value with − and +, plus one-click preset chips. Scrolling over the panel also changes DPI
+- **Polling rate:** 500 / 1K / 2K / 4K / 8K in one row
+- **Profiles:** one click to switch, with the active one highlighted
+- **Shortcuts:** Open, Poll test, Profiles and Settings
+- **Quit**, at the bottom
+
+It closes when you click anywhere else, press Esc, or click the tray icon again.

@@ -2,7 +2,7 @@
 
 A small, fast control panel for the **Finalmouse UltralightX**. The exe is `HaloMouse.exe`, because Discord treats `Halo.exe` as Halo: Combat Evolved. It replaces XPANEL: a native Windows app instead of a browser tab, around 750 KB, with nothing to install.
 
-**Status: v0.2.0.** Part of the larosa023 suite, and works with [Hangar](https://github.com/larosa023/Hangar).
+**Status: v0.3.0.** Part of the larosa023 suite, and works with [Hangar](https://github.com/larosa023/Hangar).
 
 ## What it does
 
@@ -29,7 +29,7 @@ Download `HaloMouse.exe` from [Releases](https://github.com/larosa023/Halo/relea
 
 Plug in the UltralightX's 2.4 GHz dongle and turn the mouse on. Halo finds it by itself, including when you plug it in later. Like XPANEL, Halo talks to the mouse through the dongle. If the mouse is on its cable, the dongle can sit on the end of the cable.
 
-- **Tray:** closing the window hides Halo in the notification area. Left-click the icon to open Halo. Right-click it for DPI, polling rate, profiles and Quit
+- **Tray:** closing the window hides Halo in the notification area. Click the tray icon for the tray panel: battery, DPI presets, polling rate, profiles, shortcuts and Quit
 - **Keyboard:** Ctrl+1 to Ctrl+6 switch pages, F5 reads the mouse again, +/− step the DPI, and Esc hides the window
 - **Portable mode:** put an empty file named `portable` next to `HaloMouse.exe`, and Halo keeps its settings in a `data` folder beside it
 - **Try it without a mouse:** set `HALO_DEMO=1` before starting Halo, and it shows a pretend mouse

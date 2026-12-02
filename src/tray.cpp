@@ -151,6 +151,14 @@ static void Add() {
     Shell_NotifyIconW(NIM_SETVERSION, &s_nid);
 }
 
+bool IconRect(RECT* r) {
+    if (!s_added) return false;
+    NOTIFYICONIDENTIFIER id{sizeof(id)};
+    id.hWnd = s_hwnd;
+    id.uID = 1;
+    return SUCCEEDED(Shell_NotifyIconGetRect(&id, r));
+}
+
 void Create(HWND hwnd) {
     s_hwnd = hwnd;
     Add();

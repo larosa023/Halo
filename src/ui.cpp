@@ -14,6 +14,7 @@
 #include "install.h"
 #include "battery.h"
 #include "osd.h"
+#include "flyout.h"
 #include <psapi.h>
 #include <ctime>
 #include <windowsx.h>
@@ -184,6 +185,7 @@ static void ApplyTheme() {
         g_t = MakeTheme(FindTheme(g_cfg.theme, g_customThemes), g_cfg.accent);
     }
     if (g_hwnd) { ApplyWindowTheme(g_hwnd, g_t); Invalidate(); }
+    flyout::Refresh();
 }
 
 // ---------------------------------------------------------------- device
@@ -2085,6 +2087,7 @@ static void OnMouse() {
     g_ms = mouse::Snapshot();
     RecordBattery();
     tray::Update(g_ms, g_cfg.trayPercent, TrayExtra());
+    flyout::Refresh();
     if (g_ms.Linked() && g_ms.readComplete && !(prev.Linked() && prev.readComplete)) SetTimer(g_hwnd, TIMER_FOREGROUND, 800, nullptr);
     // battery alert, once per discharge
     int pct = g_ms.BatteryPercent();
@@ -2361,12 +2364,11 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 // NOTIFYICON_VERSION_4 sends one click as several messages (WM_LBUTTONUP and then
                 // NIN_SELECT; WM_RBUTTONUP and then WM_CONTEXTMENU). Act on one of each, or a click opens
                 // the window and immediately hides it again (and the menu opens twice).
+                // left or right click: the tray panel
                 case NIN_SELECT:
                 case NIN_KEYSELECT:
-                    ShowMain();
-                    break;
                 case WM_CONTEXTMENU:
-                    tray::ShowMenu(hwnd, g_ms);
+                    flyout::Toggle();
                     break;
             }
             return 0;
@@ -2421,6 +2423,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             if (g_devNotify) UnregisterDeviceNotification(g_devNotify);
             if (g_fgHook) UnhookWinEvent(g_fgHook);
             StopPollTest();
+            flyout::Destroy();
             osd::Destroy();
             tray::Remove();
             ipc::Stop();
@@ -2496,4 +2499,33 @@ HWND UiCreate(HINSTANCE inst, const StartOptions& opt) {
     if (!restoredSummary.empty()) ipc::SendRestored(restoredSummary);
     SetTimer(hwnd, TIMER_SELF, 30 * 1000, nullptr);       // first check 30 s after startup
     return hwnd;
+}
+
+// ---------------------------------------------------------------- for the tray panel
+namespace ui {
+const mouse::State& Mouse() { return g_ms; }
+const gfx::Theme& Theme() { return g_t; }
+std::wstring TimeLeft() { return g_estimate.hoursLeft >= 0 ? battery::FormatHours(g_estimate.hoursLeft) + L" left" : L""; }
+int ActiveProfile() {
+    for (size_t k = 0; k < g_cfg.profiles.size(); ++k) if (ProfileActive(g_cfg.profiles[k])) return (int)k;
+    return -1;
+}
+int AutoProfile() { return g_autoActive; }
+void ApplyProfile(int index) {
+    if (index < 0 || index >= (int)g_cfg.profiles.size()) return;
+    SendProfile(g_cfg.profiles[index]);
+    g_autoActive = -1;   // picked by hand: stay on it
+    StartAnim();
+}
+void Open(int page) {
+    ShowMain();
+    if (page >= 0 && page <= 5) Navigate((Page)page);
+}
+void PollingTest() {
+    Open(1);
+    if (!g_pt.active) StartPollTest();
+    g_scrollTarget = 100000;   // the test is at the bottom of Performance (clamped once the page is laid out)
+    StartAnim();
+}
+void Quit() { ::Quit(); }
 }
