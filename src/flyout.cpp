@@ -460,7 +460,8 @@ void Toggle() {
     const Theme& t = ui::Theme();
     BOOL dark = t.dark;
     DwmSetWindowAttribute(s_wnd, 20 /*DWMWA_USE_IMMERSIVE_DARK_MODE*/, &dark, sizeof(dark));
-    COLORREF border = RGB((BYTE)(t.divider.r * 255), (BYTE)(t.divider.g * 255), (BYTE)(t.divider.b * 255));
+    // no border: the divider color is a faint translucent white, but DWM ignores alpha and drew it solid
+    COLORREF border = 0xFFFFFFFE;   // DWMWA_COLOR_NONE
     DwmSetWindowAttribute(s_wnd, 34 /*DWMWA_BORDER_COLOR*/, &border, sizeof(border));
     s_open = 0;
     s_hover = s_pressed = {{0, 0, 0, 0}, Hit::None, -1, false};
