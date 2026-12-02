@@ -1756,7 +1756,9 @@ static void ShowMain() {
     if (IsIconic(g_hwnd)) ShowWindow(g_hwnd, SW_RESTORE);
     SetForegroundWindow(g_hwnd);
     mouse::SetPollSeconds(10);
+    // draw right away, so the window never shows up empty
     Invalidate();
+    UpdateWindow(g_hwnd);
 }
 
 static void HideToTray() {
@@ -2356,14 +2358,14 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         }
         case WM_HALO_TRAY:
             switch (LOWORD(lp)) {
-                case WM_LBUTTONUP:
+                // NOTIFYICON_VERSION_4 sends one click as several messages (WM_LBUTTONUP and then
+                // NIN_SELECT; WM_RBUTTONUP and then WM_CONTEXTMENU). Act on one of each, or a click opens
+                // the window and immediately hides it again (and the menu opens twice).
                 case NIN_SELECT:
                 case NIN_KEYSELECT:
-                    if (Visible() && GetForegroundWindow() == hwnd) HideToTray();
-                    else ShowMain();
+                    ShowMain();
                     break;
                 case WM_CONTEXTMENU:
-                case WM_RBUTTONUP:
                     tray::ShowMenu(hwnd, g_ms);
                     break;
             }
